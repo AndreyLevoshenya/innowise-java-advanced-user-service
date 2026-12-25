@@ -27,7 +27,8 @@ class PaymentCardControllerIntegrationTest extends AbstractIntegrationTest {
 
     private static final String BY_ID = PAYMENT_CARDS_V1_API_PATH + "/{id}";
     private static final String STATUS = PAYMENT_CARDS_V1_API_PATH + "/{id}/status";
-    private static final UUID NOT_EXISTING_ID = UUID.fromString("1111a1111-a11a-11a1-a111-111111111111");
+    private static final UUID NOT_EXISTING_USER_ID = UUID.fromString("1111a111-a11a-11a1-a111-111111111111");
+    private static final long NOT_EXISTING_CARD_ID = Long.MAX_VALUE;
 
     private static final String NUMBER_1 = "4111111111111111";
     private static final String NUMBER_2 = "5555555555554444";
@@ -49,13 +50,14 @@ class PaymentCardControllerIntegrationTest extends AbstractIntegrationTest {
         RestAssured.port = port;
         paymentCardRepository.deleteAll();
         userRepository.deleteAll();
-        userId = createUserViaApi("Ivan", "Petrov", "ivan@example.com");
+        userId = createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan@example.com");
     }
 
     // ---------- helpers ----------
 
-    private UUID createUserViaApi(String name, String surname, String email) {
+    private UUID createUserViaApi(String id, String name, String surname, String email) {
         Map<String, Object> body = new HashMap<>();
+        body.put("id", id);
         body.put("name", name);
         body.put("surname", surname);
         body.put("birthDate", "1998-05-20");
@@ -90,7 +92,7 @@ class PaymentCardControllerIntegrationTest extends AbstractIntegrationTest {
         void shouldCreateCard() {
             LocalDate expiration = LocalDate.now().plusYears(3);
 
-            long id = given().contentType(ContentType.JSON).body(cardBody(userId, NUMBER_1, "IVAN PETROV")).when().post(PAYMENT_CARDS_V1_API_PATH).then().log().ifValidationFails().statusCode(201).body("id", notNullValue()).body("number", equalTo(NUMBER_1)).body("holder", equalTo("IVAN PETROV")).body("expirationDate", equalTo(expiration.toString())).body("active", equalTo(true)).body("user.id", equalTo(userId)).extract().jsonPath().getLong("id");
+            long id = given().contentType(ContentType.JSON).body(cardBody(userId, NUMBER_1, "IVAN PETROV")).when().post(PAYMENT_CARDS_V1_API_PATH).then().log().ifValidationFails().statusCode(201).body("id", notNullValue()).body("number", equalTo(NUMBER_1)).body("holder", equalTo("IVAN PETROV")).body("expirationDate", equalTo(expiration.toString())).body("active", equalTo(true)).body("user.id", equalTo(userId.toString())).extract().jsonPath().getLong("id");
 
             PaymentCard saved = paymentCardRepository.findById(id).orElseThrow();
             assertEquals(NUMBER_1, saved.getNumber());
@@ -102,7 +104,7 @@ class PaymentCardControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("returns 404 when user does not exist")
         void shouldReturn404WhenUserNotFound() {
-            given().contentType(ContentType.JSON).body(cardBody(NOT_EXISTING_ID, NUMBER_1, "IVAN PETROV")).when().post(PAYMENT_CARDS_V1_API_PATH).then().statusCode(404);
+            given().contentType(ContentType.JSON).body(cardBody(NOT_EXISTING_USER_ID, NUMBER_1, "IVAN PETROV")).when().post(PAYMENT_CARDS_V1_API_PATH).then().statusCode(404);
 
             assertEquals(0, paymentCardRepository.count());
         }
@@ -174,13 +176,13 @@ class PaymentCardControllerIntegrationTest extends AbstractIntegrationTest {
         void shouldReturnCard() {
             long id = createCardViaApi(userId, NUMBER_1, "IVAN PETROV");
 
-            given().when().get(BY_ID, id).then().statusCode(200).body("id", equalTo((int) id)).body("number", equalTo(NUMBER_1)).body("holder", equalTo("IVAN PETROV")).body("user.id", equalTo(userId));
+            given().when().get(BY_ID, id).then().statusCode(200).body("id", equalTo((int) id)).body("number", equalTo(NUMBER_1)).body("holder", equalTo("IVAN PETROV")).body("user.id", equalTo(userId.toString()));
         }
 
         @Test
         @DisplayName("returns 404 when card does not exist")
         void shouldReturn404() {
-            given().when().get(BY_ID, NOT_EXISTING_ID).then().statusCode(404);
+            given().when().get(BY_ID, NOT_EXISTING_CARD_ID).then().statusCode(404);
         }
     }
 
@@ -270,7 +272,7 @@ class PaymentCardControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("returns 404 when card does not exist")
         void shouldReturn404() {
-            given().contentType(ContentType.JSON).body(cardBody(userId, NUMBER_2, "PETR IVANOV")).when().put(BY_ID, NOT_EXISTING_ID).then().statusCode(404);
+            given().contentType(ContentType.JSON).body(cardBody(userId, NUMBER_2, "PETR IVANOV")).when().put(BY_ID, NOT_EXISTING_CARD_ID).then().statusCode(404);
         }
 
         @Test
@@ -318,7 +320,7 @@ class PaymentCardControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("returns 404 when card does not exist")
         void shouldReturn404() {
-            given().when().delete(BY_ID, NOT_EXISTING_ID).then().statusCode(404);
+            given().when().delete(BY_ID, NOT_EXISTING_CARD_ID).then().statusCode(404);
         }
     }
 
@@ -343,7 +345,7 @@ class PaymentCardControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("returns 404 when card does not exist")
         void shouldReturn404() {
-            given().queryParam("active", true).when().patch(STATUS, NOT_EXISTING_ID).then().statusCode(404);
+            given().queryParam("active", true).when().patch(STATUS, NOT_EXISTING_CARD_ID).then().statusCode(404);
         }
 
         @Test

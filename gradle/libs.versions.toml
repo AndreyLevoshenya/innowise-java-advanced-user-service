@@ -18,6 +18,7 @@ springboot-starter-liquibase = { module = "org.springframework.boot:spring-boot-
 springboot-starter-cache = { module = "org.springframework.boot:spring-boot-starter-cache", version.ref = "springboot"}
 springboot-starter-data-redis = { module = "org.springframework.boot:spring-boot-starter-data-redis", version.ref = "springboot"}
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql"}
+springboot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator", version.ref = "springboot"}
 
 mapstruct = { module = 'org.mapstruct:mapstruct', version.ref = "mapstruct" }
 mapstruct-annotation-processor = { module = 'org.mapstruct:mapstruct-processor', version.ref = "mapstruct"}

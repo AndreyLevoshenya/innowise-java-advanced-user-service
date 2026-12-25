@@ -24,6 +24,7 @@ dependencies {
     implementation libs.springboot.starter.cache
     implementation libs.springboot.starter.data.redis
     implementation libs.mapstruct
+    implementation libs.springboot.starter.actuator
 
     runtimeOnly libs.postgresql
 

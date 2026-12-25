@@ -36,8 +36,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
     private static final String CARDS = USERS_V1_API_PATH + "/{id}/cards";
     private static final String BY_EMAIL = USERS_V1_API_PATH + "/email/{email}";
     private static final String NOT_EXISTING_EMAIL = "invalid@gmail.com";
-    private static final UUID NOT_EXISTING_ID = UUID.fromString("1111a1111-a11a-11a1-a111-111111111111");
-
+    private static final UUID NOT_EXISTING_ID = UUID.fromString("111a1111-a11a-11a1-a111-111111111111");
 
     @LocalServerPort
     private int port;
@@ -57,8 +56,9 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
 
     // ---------- helpers ----------
 
-    private Map<String, Object> userBody(String name, String surname, String email) {
+    private Map<String, Object> userBody(String id, String name, String surname, String email) {
         Map<String, Object> body = new HashMap<>();
+        body.put("id", id);
         body.put("name", name);
         body.put("surname", surname);
         body.put("birthDate", "1998-05-20");
@@ -67,10 +67,10 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         return body;
     }
 
-    private UUID createUserViaApi(String name, String surname, String email) {
+    private UUID createUserViaApi(String id, String name, String surname, String email) {
         return given()
                 .contentType(ContentType.JSON)
-                .body(userBody(name, surname, email))
+                .body(userBody(id, name, surname, email))
                 .when()
                 .post(USERS_V1_API_PATH)
                 .then()
@@ -102,7 +102,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         void shouldCreateUser() {
             UUID id = given()
                     .contentType(ContentType.JSON)
-                    .body(userBody("Ivan", "Petrov", "ivan.petrov@example.com"))
+                    .body(userBody("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan.petrov@example.com"))
                     .when()
                     .post(USERS_V1_API_PATH)
                     .then()
@@ -128,7 +128,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         void shouldReturn400WhenNameBlank() {
             given()
                     .contentType(ContentType.JSON)
-                    .body(userBody("", "Petrov", "ivan@example.com"))
+                    .body(userBody("d25b2890-7b96-4cc1-9e64-da698f352977", "", "Petrov", "ivan@example.com"))
                     .when()
                     .post(USERS_V1_API_PATH)
                     .then()
@@ -142,7 +142,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         void shouldReturn400WhenEmailInvalid() {
             given()
                     .contentType(ContentType.JSON)
-                    .body(userBody("Ivan", "Petrov", "not-an-email"))
+                    .body(userBody("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "not-an-email"))
                     .when()
                     .post(USERS_V1_API_PATH)
                     .then()
@@ -173,14 +173,14 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("returns user by id")
         void shouldReturnUser() {
-            UUID id = createUserViaApi("Ivan", "Petrov", "ivan@example.com");
+            UUID id = createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan@example.com");
 
             given()
                     .when()
                     .get(BY_ID, id)
                     .then()
                     .statusCode(200)
-                    .body("id", equalTo(id))
+                    .body("id", equalTo(id.toString()))
                     .body("name", equalTo("Ivan"))
                     .body("surname", equalTo("Petrov"))
                     .body("email", equalTo("ivan@example.com"));
@@ -218,9 +218,9 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("returns users sorted by surname ASC by default")
         void shouldReturnSortedBySurnameByDefault() {
-            createUserViaApi("Anna", "Zaitseva", "anna@example.com");
-            createUserViaApi("Boris", "Abramov", "boris@example.com");
-            createUserViaApi("Vera", "Morozova", "vera@example.com");
+            createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352978", "Anna", "Zaitseva", "anna@example.com");
+            createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352979", "Boris", "Abramov", "boris@example.com");
+            createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352976", "Vera", "Morozova", "vera@example.com");
 
             given()
                     .when()
@@ -234,9 +234,9 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("supports pagination")
         void shouldPaginate() {
-            createUserViaApi("Anna", "Aaa", "a@example.com");
-            createUserViaApi("Boris", "Bbb", "b@example.com");
-            createUserViaApi("Vera", "Ccc", "c@example.com");
+            createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352978", "Anna", "Aaa", "a@example.com");
+            createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352979", "Boris", "Bbb", "b@example.com");
+            createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352976", "Vera", "Ccc", "c@example.com");
 
             given()
                     .queryParam("page", 1)
@@ -254,8 +254,8 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("supports custom sorting")
         void shouldSortByCustomField() {
-            createUserViaApi("Anna", "Aaa", "a@example.com");
-            createUserViaApi("Boris", "Bbb", "b@example.com");
+            createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352978", "Anna", "Aaa", "a@example.com");
+            createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352979", "Boris", "Bbb", "b@example.com");
 
             given()
                     .queryParam("sort", "name,desc")
@@ -269,8 +269,8 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("filters users by search param")
         void shouldFilterBySearch() {
-            createUserViaApi("Ivan", "Petrov", "ivan@example.com");
-            createUserViaApi("Anna", "Sidorova", "anna@example.com");
+            createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan@example.com");
+            createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352978", "Anna", "Sidorova", "anna@example.com");
 
             given()
                     .queryParam("search", "Ivan")
@@ -285,8 +285,8 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("blank search param is ignored")
         void shouldIgnoreBlankSearch() {
-            createUserViaApi("Ivan", "Petrov", "ivan@example.com");
-            createUserViaApi("Anna", "Sidorova", "anna@example.com");
+            createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan@example.com");
+            createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352978", "Anna", "Sidorova", "anna@example.com");
 
             given()
                     .queryParam("search", "   ")
@@ -307,9 +307,9 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("updates user and persists changes to DB")
         void shouldUpdateUser() {
-            UUID id = createUserViaApi("Ivan", "Petrov", "ivan@example.com");
+            UUID id = createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan@example.com");
 
-            Map<String, Object> updated = userBody("Petr", "Ivanov", "petr.ivanov@example.com");
+            Map<String, Object> updated = userBody("d25b2890-7b96-4cc1-9e64-da698f352975", "Petr", "Ivanov", "petr.ivanov@example.com");
             updated.put("birthDate", "2000-01-15");
 
             given()
@@ -319,7 +319,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
                     .put(BY_ID, id)
                     .then()
                     .statusCode(200)
-                    .body("id", equalTo(id))
+                    .body("id", equalTo(id.toString()))
                     .body("name", equalTo("Petr"))
                     .body("surname", equalTo("Ivanov"))
                     .body("email", equalTo("petr.ivanov@example.com"))
@@ -337,7 +337,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         void shouldReturn404() {
             given()
                     .contentType(ContentType.JSON)
-                    .body(userBody("Petr", "Ivanov", "petr@example.com"))
+                    .body(userBody("d25b2890-7b96-4cc1-9e64-da698f352977", "Petr", "Ivanov", "petr@example.com"))
                     .when()
                     .put(BY_ID, NOT_EXISTING_ID)
                     .then()
@@ -347,11 +347,11 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("returns 400 on invalid body and leaves DB unchanged")
         void shouldReturn400OnInvalidBody() {
-            UUID id = createUserViaApi("Ivan", "Petrov", "ivan@example.com");
+            UUID id = createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan@example.com");
 
             given()
                     .contentType(ContentType.JSON)
-                    .body(userBody("", "Ivanov", "bad-email"))
+                    .body(userBody("d25b2890-7b96-4cc1-9e64-da698f352977", "", "Ivanov", "bad-email"))
                     .when()
                     .put(BY_ID, id)
                     .then()
@@ -372,7 +372,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("deletes user from DB")
         void shouldDeleteUser() {
-            UUID id = createUserViaApi("Ivan", "Petrov", "ivan@example.com");
+            UUID id = createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan@example.com");
 
             given()
                     .when()
@@ -386,7 +386,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("cascades deletion to payment cards")
         void shouldCascadeDeleteCards() {
-            UUID id = createUserViaApi("Ivan", "Petrov", "ivan@example.com");
+            UUID id = createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan@example.com");
             createCardInDb(id, "4111111111111111", "IVAN PETROV");
             createCardInDb(id, "5555555555554444", "IVAN PETROV");
             assertEquals(2, paymentCardRepository.count());
@@ -421,7 +421,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("deactivates and activates user")
         void shouldToggleActiveStatus() {
-            UUID id = createUserViaApi("Ivan", "Petrov", "ivan@example.com");
+            UUID id = createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan@example.com");
 
             given()
                     .queryParam("active", false)
@@ -454,7 +454,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("returns 400 when 'active' param is missing")
         void shouldReturn400WhenParamMissing() {
-            UUID id = createUserViaApi("Ivan", "Petrov", "ivan@example.com");
+            UUID id = createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan@example.com");
 
             given()
                     .when()
@@ -466,7 +466,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("returns 400 when 'active' param is not boolean")
         void shouldReturn400WhenParamInvalid() {
-            UUID id = createUserViaApi("Ivan", "Petrov", "ivan@example.com");
+            UUID id = createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan@example.com");
 
             given()
                     .queryParam("active", "maybe")
@@ -486,8 +486,8 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("returns only cards of the requested user")
         void shouldReturnCardsOfUser() {
-            UUID ivanId = createUserViaApi("Ivan", "Petrov", "ivan@example.com");
-            UUID annaId = createUserViaApi("Anna", "Sidorova", "anna@example.com");
+            UUID ivanId = createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan@example.com");
+            UUID annaId = createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352978", "Anna", "Sidorova", "anna@example.com");
             createCardInDb(ivanId, "4111111111111111", "IVAN PETROV");
             createCardInDb(ivanId, "5555555555554444", "IVAN PETROV");
             createCardInDb(annaId, "378282246310005", "ANNA SIDOROVA");
@@ -504,7 +504,7 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("returns empty list when user has no cards")
         void shouldReturnEmptyList() {
-            UUID id = createUserViaApi("Ivan", "Petrov", "ivan@example.com");
+            UUID id = createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan@example.com");
 
             given()
                     .when()
@@ -524,14 +524,14 @@ class UserControllerIntegrationTest extends AbstractIntegrationTest {
         @Test
         @DisplayName("returns user by email")
         void shouldReturnUser() {
-            UUID id = createUserViaApi("Ivan", "Petrov", "ivan@example.com");
+            UUID id = createUserViaApi("d25b2890-7b96-4cc1-9e64-da698f352977", "Ivan", "Petrov", "ivan@example.com");
 
             given()
                     .when()
                     .get(BY_EMAIL, "ivan@example.com")
                     .then()
                     .statusCode(200)
-                    .body("id", equalTo(id))
+                    .body("id", equalTo(id.toString()))
                     .body("name", equalTo("Ivan"))
                     .body("surname", equalTo("Petrov"))
                     .body("email", equalTo("ivan@example.com"));

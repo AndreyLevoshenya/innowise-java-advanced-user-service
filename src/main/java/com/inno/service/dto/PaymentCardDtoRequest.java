@@ -3,7 +3,6 @@ package com.inno.service.dto;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
@@ -11,7 +10,6 @@ import java.util.UUID;
 
 public class PaymentCardDtoRequest {
     @NotNull(message = "User ID is required")
-    @Positive(message = "User ID must be positive")
     private UUID userId;
     @NotBlank(message = "Number must not be blank")
     @Size(max = 100, message = "Number must not exceed 100 characters")
